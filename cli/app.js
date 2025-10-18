@@ -3,6 +3,7 @@ const fs = require('fs');
 const argv = require('yargs').argv;
 const config = require('./config');
 const utils = require('./utils');
+const diff = require('./src/diff');
 
 const parseArguments = () => {
   console.log(argv);
@@ -35,16 +36,18 @@ const app = async () => {
   // Main logic to review PR goes here
   console.log(`Reviewing changes from ${base} to ${head}...`);
   
+  const diffText = await diff.buildDiff(base, head, config.MAX_DIFF_CHARS);
+  console.log(`Diff length: ${diffText.length} characters`);
 
-  const context = await utils.getUserInput('Please provide context for these changes: ');
-  const description = await utils.getUserInput('Please provide a description of the changes: ');
+  // const context = await utils.getUserInput('Please provide context for these changes: ');
+  // const description = await utils.getUserInput('Please provide a description of the changes: ');
 
-  utils.rl.close();
-  console.log('\nContext:', context);
-  console.log('Description:', description);
+  // utils.rl.close();
+  // console.log('\nContext:', context);
+  // console.log('Description:', description);
 };
 
-app().catch((err) => {
+app().then(() => process.exit(0)).catch((err) => {
   console.error('Error:', err);
   process.exit(1);
 });
